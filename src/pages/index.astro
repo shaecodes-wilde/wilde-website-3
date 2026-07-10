@@ -1,0 +1,114 @@
+---
+import HeroScene from '../components/HeroScene.astro';
+import Layout from '../layouts/Layout.astro';
+import TerrainFlow from '../components/TerrainFlow.astro';
+
+const capabilities = [
+  {
+    index: '01',
+    title: 'Revenue leak audit',
+    metric: 'FIRST RESPONSE / QUOTE VELOCITY',
+    copy: 'Find where response lag, quote delay, missed follow-up, and billing drag are quietly slowing revenue.'
+  },
+  {
+    index: '02',
+    title: 'Operational automation',
+    metric: 'ROUTING / OWNERSHIP / ESCALATION',
+    copy: 'Install workflows that remember the next action, show the owner, and make exceptions visible before work disappears.'
+  },
+  {
+    index: '03',
+    title: 'AI implementation',
+    metric: 'GOVERNED / AUDITABLE / MAINTAINED',
+    copy: 'Connect useful AI to the systems already running the business, with clear approval boundaries and measurable outcomes.'
+  }
+];
+
+const method = [
+  ['01', 'Diagnose', 'Name one operational leak.'],
+  ['02', 'Baseline', 'Choose the KPI and current state.'],
+  ['03', 'Map', 'Trace inputs, owners, and failure points.'],
+  ['04', 'Install', 'Build one governed workflow line.'],
+  ['05', 'Monitor', 'Measure before expanding.']
+];
+---
+
+<Layout>
+  <main id="main">
+    <section class="hero-scroll" id="top" aria-labelledby="hero-title">
+      <HeroScene />
+    </section>
+
+    <div class="lower-flow">
+      <TerrainFlow />
+
+    <section class="section capabilities" id="capabilities" aria-labelledby="capabilities-title">
+      <div class="section-index" aria-hidden="true">01 / CAPABILITIES</div>
+      <header class="section-heading">
+        <p class="eyebrow">Systems that fix what’s slowing you down.</p>
+        <h2 id="capabilities-title">Every leak leaves<br />a signal.</h2>
+        <p>We find one bottleneck, name the KPI it touches, and decide whether a governed workflow repair is worth building.</p>
+      </header>
+      <div class="capability-grid">
+        {capabilities.map((capability) => (
+          <article class="capability-card">
+            <span class="capability-number">{capability.index}</span>
+            <p class="capability-metric">{capability.metric}</p>
+            <h3>{capability.title}</h3>
+            <p>{capability.copy}</p>
+            <span class="card-terminal" aria-hidden="true">SIGNAL // ACTIVE</span>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="section method" id="method" aria-labelledby="method-title">
+      <div class="method-glow" aria-hidden="true"></div>
+      <div class="section-index" aria-hidden="true">02 / METHOD</div>
+      <header class="section-heading method-heading">
+        <p class="eyebrow">How we build</p>
+        <h2 id="method-title">One leak. One KPI.<br />Then proof.</h2>
+        <p>Every build starts small enough to understand, govern, and measure. Expansion follows evidence—not excitement.</p>
+      </header>
+      <ol class="method-rail">
+        {method.map(([number, title, copy]) => (
+          <li>
+            <span class="method-number">{number}</span>
+            <i aria-hidden="true"></i>
+            <h3>{title}</h3>
+            <p>{copy}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="section proof" id="proof" aria-labelledby="proof-title">
+      <div class="section-index" aria-hidden="true">03 / OPERATING PROOF</div>
+      <header class="section-heading proof-heading">
+        <p class="eyebrow">The system can glow. The logic stays visible.</p>
+        <h2 id="proof-title">Built for the operation,<br />not the demo.</h2>
+      </header>
+      <article class="proof-card">
+        <div class="proof-meta"><span>GOOGLE REVIEW</span><span>5.0 / 5.0</span></div>
+        <blockquote>“Shae built out our workflow automation and reporting layer at Wadden Electric. He set up a daily alert for jobs missing tech notes, an AI handler that pulls metrics and speeds up reporting from our CRM, and a single dashboard combining A/R, CRM activity, and open to-dos.”</blockquote>
+        <footer><strong>Jonathan Wadden</strong><span>Wadden Electric</span></footer>
+      </article>
+    </section>
+
+    <section class="section contact" id="contact" aria-labelledby="contact-title">
+      <div class="contact-orbit" aria-hidden="true"><i></i><i></i></div>
+      <div class="section-index" aria-hidden="true">04 / CONTACT</div>
+      <div class="contact-copy">
+        <p class="eyebrow">Start here</p>
+        <h2 id="contact-title">Start with one<br />measurable workflow.</h2>
+        <p>In 15 minutes, identify one workflow bottleneck, the KPI it touches, and whether it is worth repairing.</p>
+        <div class="contact-actions">
+          <a class="contact-cta" href="https://calendly.com/wildesystems" target="_blank" rel="noopener noreferrer"><span>Book a 15-minute discovery call</span><span aria-hidden="true">→</span></a>
+          <a class="email-link" href="mailto:shae@wildesystems.com">shae@wildesystems.com</a>
+        </div>
+      </div>
+      <footer class="site-footer"><span>© {new Date().getFullYear()} Wilde Systems</span><span>Halifax, Nova Scotia</span><span>Systems that remember, so you can create.</span></footer>
+    </section>
+    </div>
+  </main>
+</Layout>

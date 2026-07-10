@@ -1,0 +1,174 @@
+---
+interface TerrainPanel {
+  id: string;
+  desktopAvif: string;
+  desktopWebp: string;
+  mobileAvif: string;
+  mobileWebp: string;
+  sectionStart: string;
+  sectionEnd: string;
+  depth: number;
+  overlap: number;
+  maskPosition: string;
+  eager?: boolean;
+}
+
+const panels: TerrainPanel[] = [
+  {
+    id: 'capabilities',
+    desktopAvif: '/images/terrain/capabilities-desktop.avif',
+    desktopWebp: '/images/terrain/capabilities-desktop.webp',
+    mobileAvif: '/images/terrain/capabilities-mobile.avif',
+    mobileWebp: '/images/terrain/capabilities-mobile.webp',
+    sectionStart: 'capabilities',
+    sectionEnd: 'capabilities',
+    // The first panel is a literal continuation of the hero artwork. Keep it
+    // stationary so its shared edge cannot drift away from the hero seam.
+    depth: 0,
+    overlap: 0.14,
+    maskPosition: '50% 46%',
+    eager: true
+  },
+  {
+    id: 'method-proof',
+    desktopAvif: '/images/terrain/method-proof-desktop.avif',
+    desktopWebp: '/images/terrain/method-proof-desktop.webp',
+    mobileAvif: '/images/terrain/method-proof-mobile.avif',
+    mobileWebp: '/images/terrain/method-proof-mobile.webp',
+    sectionStart: 'method',
+    sectionEnd: 'proof',
+    depth: 0.82,
+    overlap: 0.13,
+    maskPosition: '50% 50%'
+  },
+  {
+    id: 'contact',
+    desktopAvif: '/images/terrain/contact-desktop.avif',
+    desktopWebp: '/images/terrain/contact-desktop.webp',
+    mobileAvif: '/images/terrain/contact-mobile.avif',
+    mobileWebp: '/images/terrain/contact-mobile.webp',
+    sectionStart: 'contact',
+    sectionEnd: 'contact',
+    depth: 1,
+    overlap: 0.14,
+    maskPosition: '76% 54%'
+  }
+];
+---
+
+<div class="terrain-flow" data-terrain-flow aria-hidden="true">
+  <div class="terrain-haze"></div>
+  <div class="terrain-hero-seam">
+    <img src="/images/hero-dunes.png" alt="" width="1487" height="1058" loading="eager" decoding="async" />
+  </div>
+  {panels.map((panel, index) => (
+    <picture
+      class:list={[
+        'terrain-panel',
+        panel.id === 'capabilities' && 'terrain-panel--capabilities',
+        index > 0 && 'terrain-panel--feathered',
+        panel.id === 'contact' && 'terrain-panel--finale'
+      ]}
+      data-terrain-panel
+      data-section-start={panel.sectionStart}
+      data-section-end={panel.sectionEnd}
+      data-depth={panel.depth}
+      data-overlap={panel.overlap}
+      style={`--mask-position: ${panel.maskPosition};`}
+    >
+      <source media="(max-width: 768px)" srcset={panel.mobileAvif} type="image/avif" />
+      <source media="(max-width: 768px)" srcset={panel.mobileWebp} type="image/webp" />
+      <source srcset={panel.desktopAvif} type="image/avif" />
+      <source srcset={panel.desktopWebp} type="image/webp" />
+      <img
+        src={panel.desktopWebp}
+        alt=""
+        width="1920"
+        height="1371"
+        loading={panel.eager ? 'eager' : 'lazy'}
+        fetchpriority={panel.eager ? 'high' : 'low'}
+        decoding="async"
+      />
+    </picture>
+  ))}
+</div>
+
+<script>
+  const flow = document.querySelector<HTMLElement>('[data-terrain-flow]');
+
+  if (flow) {
+    const panels = Array.from(flow.querySelectorAll<HTMLElement>('[data-terrain-panel]'));
+    const haze = flow.querySelector<HTMLElement>('.terrain-haze');
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+    let needsMeasure = true;
+
+    const measure = () => {
+      const flowTop = flow.getBoundingClientRect().top + window.scrollY;
+
+      panels.forEach((panel, index) => {
+        const startSection = document.getElementById(panel.dataset.sectionStart ?? '');
+        const endSection = document.getElementById(panel.dataset.sectionEnd ?? '');
+        if (!startSection || !endSection) return;
+
+        const overlap = Math.max(72, Math.min(190, window.innerHeight * Number(panel.dataset.overlap ?? 0.13)));
+        const startOverlap = index === 0 ? 0 : overlap;
+        const start = startSection.getBoundingClientRect().top + window.scrollY - flowTop - startOverlap;
+        const endBase = endSection.getBoundingClientRect().bottom + window.scrollY - flowTop + overlap;
+        const bottomOverscan = index === panels.length - 1 ? Math.max(96, window.innerHeight * 0.12) : 0;
+
+        panel.style.setProperty('--panel-top', `${start}px`);
+        panel.style.setProperty('--panel-height', `${endBase - start + bottomOverscan}px`);
+        panel.style.setProperty('--panel-overlap', `${overlap}px`);
+      });
+
+      needsMeasure = false;
+    };
+
+    const update = () => {
+      frame = 0;
+      if (needsMeasure) measure();
+
+      if (motionQuery.matches) {
+        panels.forEach((panel) => panel.style.setProperty('--terrain-y', '0px'));
+        haze?.style.setProperty('--haze-y', '0px');
+        return;
+      }
+
+      const viewport = window.innerHeight;
+      const maxDrift = window.innerWidth <= 700 ? 12 : 28;
+
+      panels.forEach((panel) => {
+        const rect = panel.getBoundingClientRect();
+        const centerDelta = viewport / 2 - (rect.top + rect.height / 2);
+        const normalized = Math.max(-1, Math.min(1, centerDelta / Math.max(viewport + rect.height, 1)));
+        const depth = Number(panel.dataset.depth ?? 1);
+        panel.style.setProperty('--terrain-y', `${normalized * maxDrift * depth}px`);
+      });
+
+      if (haze) {
+        const flowRect = flow.getBoundingClientRect();
+        const progress = Math.max(-1, Math.min(1, -flowRect.top / Math.max(flowRect.height - viewport, 1)));
+        haze.style.setProperty('--haze-y', `${progress * 18}px`);
+      }
+    };
+
+    const requestUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    const requestMeasure = () => {
+      needsMeasure = true;
+      requestUpdate();
+    };
+
+    measure();
+    update();
+    const resizeObserver = new ResizeObserver(requestMeasure);
+    resizeObserver.observe(document.documentElement);
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestMeasure, { passive: true });
+    window.visualViewport?.addEventListener('resize', requestMeasure, { passive: true });
+    motionQuery.addEventListener('change', requestUpdate);
+  }
+</script>
